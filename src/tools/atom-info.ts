@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { multiVault, account, publicClient } from "../setup.js";
-import { encodePacked, keccak256, toHex } from "viem";
+import { toHex } from "viem";
 import { abi } from "../Multivault.abi.js";
 
 export function registerAtomInfoTool(server: McpServer) {
@@ -43,22 +43,22 @@ export function registerAtomInfoTool(server: McpServer) {
           if (account) {
             const results = await publicClient.multicall({
               contracts: [
-                { 
-                  address: multiVault.address, 
-                  abi, 
-                  functionName: 'currentSharePrice' as const, 
-                  args: [atomId, defaultCurveId] as const
-                },
-                { 
-                  address: multiVault.address, 
-                  abi, 
-                  functionName: 'getVault' as const, 
+                {
+                  address: multiVault.address,
+                  abi,
+                  functionName: 'currentSharePrice' as const,
                   args: [atomId, defaultCurveId] as const
                 },
                 {
-                  address: multiVault.address, 
-                  abi, 
-                  functionName: 'getShares' as const, 
+                  address: multiVault.address,
+                  abi,
+                  functionName: 'getVault' as const,
+                  args: [atomId, defaultCurveId] as const
+                },
+                {
+                  address: multiVault.address,
+                  abi,
+                  functionName: 'getShares' as const,
                   args: [account.address, atomId, defaultCurveId] as const
                 }
               ],
@@ -72,16 +72,16 @@ export function registerAtomInfoTool(server: McpServer) {
           } else {
             const results = await publicClient.multicall({
               contracts: [
-                { 
-                  address: multiVault.address, 
-                  abi, 
-                  functionName: 'currentSharePrice' as const, 
+                {
+                  address: multiVault.address,
+                  abi,
+                  functionName: 'currentSharePrice' as const,
                   args: [atomId, defaultCurveId] as const
                 },
-                { 
-                  address: multiVault.address, 
-                  abi, 
-                  functionName: 'getVault' as const, 
+                {
+                  address: multiVault.address,
+                  abi,
+                  functionName: 'getVault' as const,
                   args: [atomId, defaultCurveId] as const
                 }
               ],
@@ -103,7 +103,8 @@ export function registerAtomInfoTool(server: McpServer) {
               totalShares: vaultInfo[1].toString()
             } : null,
             userShares: userShares?.toString() || "0",
-            userAddress: account?.address || "No wallet connected"
+            userAddress: account?.address || "No wallet connected",
+            currency: publicClient.chain.nativeCurrency,
           };
         }
 

@@ -88,7 +88,8 @@ export function registerAtomInfoTool(server) {
                         totalShares: vaultInfo[1].toString()
                     } : null,
                     userShares: userShares?.toString() || "0",
-                    userAddress: account?.address || "No wallet connected"
+                    userAddress: account?.address || "No wallet connected",
+                    currency: publicClient.chain.nativeCurrency,
                 };
             }
             return {

@@ -6,6 +6,9 @@ import { abi } from "./Multivault.abi.js"
 const rpcUrl = process.env.RPC_URL || "https://testnet.rpc.intuition.systems/http"
 const contractAddress = getAddress(process.env.CONTRACT_ADDRESS || "0x5a0A023F08dF301DCCE96166F4185Ec77DF6a87a")
 const privateKey = process.env.PRIVATE_KEY
+if (!privateKey) {
+  throw Error('PRIVATE_KEY is missing')
+}
 
 const chain = defineChain({
   id: 13579,
@@ -17,6 +20,12 @@ const chain = defineChain({
   },
   rpcUrls: {
     default: { http: [rpcUrl] },
+  },
+  blockExplorers: {
+    default: {
+      name: 'Intuition Explorer',
+      url: 'https://testnet.explorer.intuition.systems',
+    },
   },
   contracts: {
     multicall3: {
@@ -34,17 +43,17 @@ const nonceManager = createNonceManager({
   source: jsonRpc()
 })
 
-export const account = privateKey ? privateKeyToAccount(privateKey as `0x${string}`, { nonceManager }) : null;
+export const account = privateKeyToAccount(privateKey as `0x${string}`, { nonceManager });
 
-export const walletClient = privateKey ? createWalletClient({
-  account: account!,
+export const walletClient = createWalletClient({
+  account: account,
   chain,
   transport: http(rpcUrl),
-}) : null;
+});
 
 export const multiVault = getContract({
   address: contractAddress,
   abi,
-  client: walletClient ? { public: publicClient, wallet: walletClient } : { public: publicClient }
+  client: { public: publicClient, wallet: walletClient }
 });
 
