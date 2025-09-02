@@ -4,9 +4,9 @@ import { z } from "zod";
 export function registerSemanticSearchTool(server: McpServer) {
   server.tool(
     "semantic_search",
-    "Search intuition knowledge base",
+    "Search the Intuition protocol knowledge base for information about concepts, entities, relationships, and protocol functionality. Returns relevant results matching the search query.",
     {
-      query: z.string().describe("Query string")
+      query: z.string().describe("Search query to find information in the Intuition knowledge base (e.g., 'ethereum', 'bonding curves', 'atom creation')")
     },
     async ({ query }) => {
       return {

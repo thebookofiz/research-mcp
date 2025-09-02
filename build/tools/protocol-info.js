@@ -2,7 +2,7 @@ import { formatEther } from "viem";
 import { publicClient, multiVault } from "../setup.js";
 import { abi } from "../Multivault.abi.js";
 export function registerProtocolInfoTool(server) {
-    server.tool("protocol_info", "Get all possible configuration info from the Multivault contract using multicall", {}, async () => {
+    server.tool("protocol_info", "Get comprehensive protocol configuration from the Multivault contract using efficient multicall. Returns complete system information including constants, configuration parameters, fee structures, bonding curve settings, vault fees, wallet configurations, creation costs, and current system state (epoch, paused status, total terms created).", {}, async () => {
         try {
             // Use multicall for efficient batch reading
             const results = await publicClient.multicall({

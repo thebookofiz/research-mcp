@@ -5,7 +5,7 @@ import { account, publicClient } from "../setup.js";
 export function registerAccountInfoTool(server: McpServer) {
   server.tool(
     "account_info",
-    "Get intuition account info. Balance, etc.",
+    "Get blockchain account information including wallet address and native token balance. Returns the configured account's address and current balance on the Intuition network.",
     {},
     async () => {
       if (!account) {
@@ -16,7 +16,7 @@ export function registerAccountInfoTool(server: McpServer) {
           }]
         }
       }
-      
+
       const balance = await publicClient.getBalance({ address: account.address })
       return {
         content: [{

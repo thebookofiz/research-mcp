@@ -1,7 +1,7 @@
 import { formatEther } from "viem";
 import { account, publicClient } from "../setup.js";
 export function registerAccountInfoTool(server) {
-    server.tool("account_info", "Get intuition account info. Balance, etc.", {}, async () => {
+    server.tool("account_info", "Get blockchain account information including wallet address and native token balance. Returns the configured account's address and current balance on the Intuition network.", {}, async () => {
         if (!account) {
             return {
                 content: [{
