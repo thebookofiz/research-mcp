@@ -15,7 +15,14 @@ This is an MCP (Model Context Protocol) server implementation for Intuition bloc
 
 ## Key Files Structure
 
-- `src/index.ts` - Main MCP server setup with tool definitions
+- `src/index.ts` - Main MCP server setup and entry point
+- `src/tools/index.ts` - Tool registration hub
+- `src/tools/` - Individual tool implementations:
+  - `semantic-search.ts` - Knowledge base search functionality
+  - `account-info.ts` - Blockchain account information
+  - `general-config.ts` - General contract configuration
+  - `protocol-info.ts` - Protocol configuration information
+  - `atom-info.ts` - Atom data and information retrieval
 - `src/setup.ts` - Blockchain client configuration and contract setup  
 - `src/Multivault.abi.ts` - Smart contract ABI definitions
 - `build/` - Compiled TypeScript output directory
@@ -37,8 +44,11 @@ npm run build
 
 ## MCP Tools Available
 
-1. `semantic_search` - Searches the Intuition knowledge base (currently returns mock data)
+1. `semantic_search` - Searches the Intuition knowledge base
 2. `account_info` - Returns blockchain account address and balance information
+3. `general_config` - Retrieves general configuration from the Multivault contract
+4. `protocol_info` - Gets comprehensive protocol configuration using multicall
+5. `atom_info` - Retrieves atom information using termId and curveId
 
 ## Key Dependencies
 
