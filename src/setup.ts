@@ -18,6 +18,11 @@ const chain = defineChain({
   rpcUrls: {
     default: { http: [rpcUrl] },
   },
+  contracts: {
+    multicall3: {
+      address: '0x66bf587EdFbd5408121bDb125a1B6F9b830F64AD',
+    },
+  },
 })
 
 export const publicClient = createPublicClient({
@@ -29,17 +34,17 @@ const nonceManager = createNonceManager({
   source: jsonRpc()
 })
 
-export const account = privateKeyToAccount(privateKey as `0x${string}`, { nonceManager });
+export const account = privateKey ? privateKeyToAccount(privateKey as `0x${string}`, { nonceManager }) : null;
 
-export const walletClient = createWalletClient({
-  account,
+export const walletClient = privateKey ? createWalletClient({
+  account: account!,
   chain,
   transport: http(rpcUrl),
-});
+}) : null;
 
 export const multiVault = getContract({
   address: contractAddress,
   abi,
-  client: { public: publicClient, wallet: walletClient }
+  client: walletClient ? { public: publicClient, wallet: walletClient } : { public: publicClient }
 });
 
