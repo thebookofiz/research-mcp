@@ -6,47 +6,51 @@ import { abi } from "../Multivault.abi.js";
 export function registerProtocolInfoTool(server: McpServer) {
   server.tool(
     "protocol_info",
-    "Get all possible configuration info from the Multivault contract using parallel calls",
+    "Get all possible configuration info from the Multivault contract using multicall",
     {},
     async () => {
       try {
-        // Use Promise.all to make parallel calls (multicall contract has issues on this chain)
+        // Use multicall for efficient batch reading
+        const results = await publicClient.multicall({
+          contracts: [
+            // Constants
+            { address: multiVault.address, abi, functionName: 'BURN_ADDRESS' },
+            { address: multiVault.address, abi, functionName: 'CONTROLLER_ROLE' },
+            { address: multiVault.address, abi, functionName: 'COUNTER_SALT' },
+            { address: multiVault.address, abi, functionName: 'DEFAULT_ADMIN_ROLE' },
+            { address: multiVault.address, abi, functionName: 'MAX_BATCH_SIZE' },
+            { address: multiVault.address, abi, functionName: 'MIGRATOR_ROLE' },
+            { address: multiVault.address, abi, functionName: 'ONE_SHARE' },
+            
+            // Config functions  
+            { address: multiVault.address, abi, functionName: 'getGeneralConfig' },
+            { address: multiVault.address, abi, functionName: 'getAtomConfig' },
+            { address: multiVault.address, abi, functionName: 'getBondingCurveConfig' },
+            { address: multiVault.address, abi, functionName: 'getTripleConfig' },
+            { address: multiVault.address, abi, functionName: 'getVaultFees' },
+            { address: multiVault.address, abi, functionName: 'getWalletConfig' },
+            
+            // Single value functions
+            { address: multiVault.address, abi, functionName: 'currentEpoch' },
+            { address: multiVault.address, abi, functionName: 'getAtomCost' },
+            { address: multiVault.address, abi, functionName: 'getAtomCreationCost' },
+            { address: multiVault.address, abi, functionName: 'getAtomWarden' },
+            { address: multiVault.address, abi, functionName: 'getDefaultCurveId' },
+            { address: multiVault.address, abi, functionName: 'getTripleCost' },
+            { address: multiVault.address, abi, functionName: 'paused' },
+            { address: multiVault.address, abi, functionName: 'totalTermsCreated' },
+          ],
+          allowFailure: true,
+          multicallAddress: '0xcA11bde05977b3631167028862bE2a173976CA11'
+        });
+
+        // Extract results with safe handling
         const [
-          // Constants
           burnAddress, controllerRole, counterSalt, defaultAdminRole, maxBatchSize, migratorRole, oneShare,
-          // Config functions
           getGeneralConfig, getAtomConfig, getBondingCurveConfig, getTripleConfig, getVaultFees, getWalletConfig,
-          // Single value functions
           currentEpoch, getAtomCost, getAtomCreationCost, getAtomWarden, getDefaultCurveId, getTripleCost,
           paused, totalTermsCreated
-        ] = await Promise.all([
-          // Constants
-          multiVault.read.BURN_ADDRESS().catch(() => null),
-          multiVault.read.CONTROLLER_ROLE().catch(() => null),
-          multiVault.read.COUNTER_SALT().catch(() => null),
-          multiVault.read.DEFAULT_ADMIN_ROLE().catch(() => null),
-          multiVault.read.MAX_BATCH_SIZE().catch(() => null),
-          multiVault.read.MIGRATOR_ROLE().catch(() => null),
-          multiVault.read.ONE_SHARE().catch(() => null),
-          
-          // Config functions  
-          multiVault.read.getGeneralConfig().catch(() => null),
-          multiVault.read.getAtomConfig().catch(() => null),
-          multiVault.read.getBondingCurveConfig().catch(() => null),
-          multiVault.read.getTripleConfig().catch(() => null),
-          multiVault.read.getVaultFees().catch(() => null),
-          multiVault.read.getWalletConfig().catch(() => null),
-          
-          // Single value functions
-          multiVault.read.currentEpoch().catch(() => null),
-          multiVault.read.getAtomCost().catch(() => null),
-          multiVault.read.getAtomCreationCost().catch(() => null),
-          multiVault.read.getAtomWarden().catch(() => null),
-          multiVault.read.getDefaultCurveId().catch(() => null),
-          multiVault.read.getTripleCost().catch(() => null),
-          multiVault.read.paused().catch(() => null),
-          multiVault.read.totalTermsCreated().catch(() => null),
-        ]);
+        ] = results.map(result => result.status === 'success' ? result.result : null);
 
         const config = {
           constants: {

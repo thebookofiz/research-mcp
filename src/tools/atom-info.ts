@@ -1,14 +1,15 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { multiVault, account } from "../setup.js";
+import { multiVault, account, publicClient } from "../setup.js";
 import { encodePacked, keccak256, toHex } from "viem";
+import { abi } from "../Multivault.abi.js";
 
 export function registerAtomInfoTool(server: McpServer) {
   server.tool(
     "atom_info",
-    "Get atom information from contract methods using termId and curveId. Uses calculateAtomId to generate termId from atom data.",
+    "Get comprehensive atom information from the Intuition blockchain. Retrieves atom existence status, vault details (total assets/shares), current share price, bonding curve configuration, and user's share balance for any given atom data string. The atom data is used to calculate a unique atom ID on-chain.",
     {
-      atomData: z.string().describe("The atom data to calculate termId from")
+      atomData: z.string().describe("The atom data string (e.g., 'chimneysweep', 'ethereum', 'alice@example.com') to look up atom information for")
     },
     async ({ atomData }) => {
       try {
@@ -34,12 +35,63 @@ export function registerAtomInfoTool(server: McpServer) {
           const bondingConfig = await multiVault.read.getBondingCurveConfig();
           const defaultCurveId = bondingConfig.defaultCurveId;
 
-          // Get current share price, vault info, and user shares
-          const [sharePrice, vaultInfo, userShares] = await Promise.all([
-            multiVault.read.currentSharePrice([atomId, defaultCurveId]).catch(() => null),
-            multiVault.read.getVault([atomId, defaultCurveId]).catch(() => null),
-            account ? multiVault.read.getShares([account.address, atomId, defaultCurveId]).catch(() => null) : null
-          ]);
+          // Use multicall for efficient batch reading of remaining data
+          let sharePrice: any = null;
+          let vaultInfo: any = null;
+          let userShares: any = null;
+
+          if (account) {
+            const results = await publicClient.multicall({
+              contracts: [
+                { 
+                  address: multiVault.address, 
+                  abi, 
+                  functionName: 'currentSharePrice' as const, 
+                  args: [atomId, defaultCurveId] as const
+                },
+                { 
+                  address: multiVault.address, 
+                  abi, 
+                  functionName: 'getVault' as const, 
+                  args: [atomId, defaultCurveId] as const
+                },
+                {
+                  address: multiVault.address, 
+                  abi, 
+                  functionName: 'getShares' as const, 
+                  args: [account.address, atomId, defaultCurveId] as const
+                }
+              ],
+              allowFailure: true,
+              multicallAddress: '0xcA11bde05977b3631167028862bE2a173976CA11'
+            });
+
+            sharePrice = results[0].status === 'success' ? results[0].result : null;
+            vaultInfo = results[1].status === 'success' ? results[1].result : null;
+            userShares = results[2].status === 'success' ? results[2].result : null;
+          } else {
+            const results = await publicClient.multicall({
+              contracts: [
+                { 
+                  address: multiVault.address, 
+                  abi, 
+                  functionName: 'currentSharePrice' as const, 
+                  args: [atomId, defaultCurveId] as const
+                },
+                { 
+                  address: multiVault.address, 
+                  abi, 
+                  functionName: 'getVault' as const, 
+                  args: [atomId, defaultCurveId] as const
+                }
+              ],
+              allowFailure: true,
+              multicallAddress: '0xcA11bde05977b3631167028862bE2a173976CA11'
+            });
+
+            sharePrice = results[0].status === 'success' ? results[0].result : null;
+            vaultInfo = results[1].status === 'success' ? results[1].result : null;
+          }
 
           atomInfo = {
             ...atomInfo,
