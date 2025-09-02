@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { account, publicClient } from "./setup.js"
+import { account, publicClient, multiVault } from "./setup.js"
 import { formatEther } from "viem";
 
 
@@ -45,6 +45,40 @@ server.tool(
     }
   }
 
+)
+
+server.tool(
+  "general_config",
+  "Get general configuration from the Multivault contract",
+  {},
+  async () => {
+    try {
+      const config = await multiVault.read.getGeneralConfig()
+      
+      return {
+        content: [{
+          type: "text",
+          text: JSON.stringify({
+            admin: config.admin,
+            protocolMultisig: config.protocolMultisig,
+            feeDenominator: config.feeDenominator.toString(),
+            trustBonding: config.trustBonding,
+            minDeposit: formatEther(config.minDeposit),
+            minShare: formatEther(config.minShare),
+            atomDataMaxLength: config.atomDataMaxLength.toString(),
+            decimalPrecision: config.decimalPrecision.toString(),
+          }, null, 2)
+        }]
+      }
+    } catch (error) {
+      return {
+        content: [{
+          type: "text",
+          text: `Error fetching general config: ${error}`
+        }]
+      }
+    }
+  }
 )
 
 async function main() {
