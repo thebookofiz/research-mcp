@@ -12,9 +12,59 @@ export function registerSemanticSearchTool(server: McpServer) {
       return {
         content: [{
           type: "text",
-          text: "It works. You have searched for: " + query
+          text: await search(query)
         }]
       }
     }
   );
+}
+
+const searchQuery = `
+query search ($query: String!) {
+  search_term(args: {query: $query} limit: 5) {
+    atom {
+      term_id
+      data
+      type
+      value {
+        account {
+          id
+          label
+        }
+        byte_object {
+          data
+        }
+        caip10 {
+          chain_id
+          namespace
+          account_address
+        }
+        json_object {
+          data
+        }
+        text_object {
+          data
+        }
+      }
+    }
+  }
+}
+`
+
+async function search(query: string) {
+
+  const res = await fetch('https://testnet.intuition.sh/v1/graphql', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      query: searchQuery,
+      variables: {
+        query,
+      },
+    }),
+  })
+  const json = await res.json();
+  return JSON.stringify(json, null, 2)
 }
