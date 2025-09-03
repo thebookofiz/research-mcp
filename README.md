@@ -1,5 +1,9 @@
 # Experimental Intuition MCP server
 
+
+https://github.com/user-attachments/assets/c7715d59-8a24-43b7-882b-f1d5b16af518
+
+
 https://github.com/user-attachments/assets/d813e9c7-64a3-44f6-9eba-78cf83873f29
 
 ## Usage
