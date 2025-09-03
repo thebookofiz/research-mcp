@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { multiVault, account, walletClient, publicClient } from "../setup.js";
-import { toHex, parseEther } from "viem";
+import { toHex, parseEther, formatEther } from "viem";
 
 export function registerCreateAtomTool(server: McpServer) {
   server.tool(
@@ -70,8 +70,8 @@ export function registerCreateAtomTool(server: McpServer) {
               explorerUrl: explorerUrl,
               atomData: atomData,
               atomId: atomId,
-              totalValue: totalValue.toString(),
-              currency: publicClient.chain.nativeCurrency,
+              totalValue: formatEther(totalValue),
+              currency: publicClient.chain.nativeCurrency.symbol,
               creator: account.address,
               blockNumber: receipt.blockNumber.toString(),
               gasUsed: receipt.gasUsed.toString(),

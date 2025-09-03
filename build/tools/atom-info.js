@@ -1,25 +1,32 @@
 import { z } from "zod";
 import { multiVault, account, publicClient } from "../setup.js";
-import { toHex } from "viem";
+import { toHex, formatEther } from "viem";
 import { abi } from "../Multivault.abi.js";
 export function registerAtomInfoTool(server) {
     server.tool("atom_info", "Get comprehensive atom information from the Intuition blockchain. Retrieves atom existence status, vault details (total assets/shares), current share price, bonding curve configuration, and user's share balance for any given atom data string. The atom data is used to calculate a unique atom ID on-chain.", {
-        atomData: z.string().describe("The atom data string (e.g., 'chimneysweep', 'ethereum', 'alice@example.com') to look up atom information for")
-    }, async ({ atomData }) => {
+        atomData: z.string().optional().describe("The atom data string (e.g., 'chimneysweep', 'ethereum', 'alice@example.com') to look up atom information for"),
+        termId: z.string().optional().describe("The term ID (atom ID) as a hex string to look up atom information for")
+    }, async ({ atomData, termId }) => {
         try {
-            // Calculate atom ID using the contract method
-            const atomId = await multiVault.read.calculateAtomId([toHex(atomData)]);
+            // Validate input: exactly one of atomData or termId must be provided
+            if ((!atomData && !termId) || (atomData && termId)) {
+                throw new Error("Exactly one of 'atomData' or 'termId' must be provided");
+            }
+            // Calculate or use provided atom ID
+            let atomId;
+            if (atomData) {
+                atomId = await multiVault.read.calculateAtomId([toHex(atomData)]);
+            }
+            else {
+                atomId = termId;
+            }
             // Check if atom exists
             const atomExists = await multiVault.read.isAtom([atomId]);
             let atomInfo = {
-                atomData: atomData,
                 atomId: atomId,
-                atomIdHex: atomId,
                 exists: atomExists
             };
             if (atomExists) {
-                // Get atom data from contract
-                const storedAtomData = await multiVault.read.getAtom([atomId]);
                 // Get bonding curve config for default curve ID
                 const bondingConfig = await multiVault.read.getBondingCurveConfig();
                 const defaultCurveId = bondingConfig.defaultCurveId;
@@ -80,16 +87,15 @@ export function registerAtomInfoTool(server) {
                 }
                 atomInfo = {
                     ...atomInfo,
-                    storedAtomData: storedAtomData,
                     defaultCurveId: defaultCurveId.toString(),
-                    sharePrice: sharePrice?.toString() || "0",
+                    sharePrice: sharePrice ? formatEther(sharePrice) : "0",
                     vaultInfo: vaultInfo ? {
-                        totalAssets: vaultInfo[0].toString(),
-                        totalShares: vaultInfo[1].toString()
+                        totalAssets: formatEther(vaultInfo[0]),
+                        totalShares: formatEther(vaultInfo[1])
                     } : null,
-                    userShares: userShares?.toString() || "0",
+                    userShares: userShares ? formatEther(userShares) : "0",
                     userAddress: account?.address || "No wallet connected",
-                    currency: publicClient.chain.nativeCurrency,
+                    currency: publicClient.chain.nativeCurrency.symbol,
                 };
             }
             return {

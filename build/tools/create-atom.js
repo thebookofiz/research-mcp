@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { multiVault, account, walletClient, publicClient } from "../setup.js";
-import { toHex } from "viem";
+import { toHex, formatEther } from "viem";
 export function registerCreateAtomTool(server) {
     server.tool("create_atom", "Create a new atom on the Intuition blockchain. Checks if atom already exists before creation. Gets atom creation cost from contract and adds optional initial deposit. Executes the creation transaction and returns transaction details with block explorer URL.", {
         atomData: z.string().describe("The atom data string (e.g., 'hello world', 'ethereum', 'alice@example.com') to create"),
@@ -52,8 +52,8 @@ export function registerCreateAtomTool(server) {
                             explorerUrl: explorerUrl,
                             atomData: atomData,
                             atomId: atomId,
-                            totalValue: totalValue.toString(),
-                            currency: publicClient.chain.nativeCurrency,
+                            totalValue: formatEther(totalValue),
+                            currency: publicClient.chain.nativeCurrency.symbol,
                             creator: account.address,
                             blockNumber: receipt.blockNumber.toString(),
                             gasUsed: receipt.gasUsed.toString(),

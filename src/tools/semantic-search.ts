@@ -52,7 +52,6 @@ query search ($query: String!) {
 `
 
 async function search(query: string) {
-
   const res = await fetch('https://testnet.intuition.sh/v1/graphql', {
     method: 'POST',
     headers: {
