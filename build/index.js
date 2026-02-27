@@ -4,10 +4,6 @@ import { registerAllTools } from "./tools/index.js";
 const server = new McpServer({
     name: "i7n",
     version: "1.0.0",
-    capabilities: {
-        resources: {},
-        tools: {},
-    },
 });
 registerAllTools(server);
 async function main() {
